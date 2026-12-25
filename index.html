@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotak obat</title>
+<meta name="claude:search" content="Aplikasi pencatat obat-obatan pribadi: simpan nama obat, dosis (mg), stok, tanggal beli, tanggal kedaluwarsa, aturan pakai, dan riwayat pemakaian. Menandai obat yang sudah atau hampir kedaluwarsa dan stok yang menipis. Mirip inventaris kotak P3K atau pengingat obat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5a6672,#9aa6b2);--line:light-dark(#e3e7eb,#262d35);--card:light-dark(#f6f8fa,#171d23);--yel:#ffd84a;--red:light-dark(#c62828,#ff6b6b);--amb:light-dark(#a15c00,#ffb547);--ok:light-dark(#1f6f43,#5fd08f);--slate:light-dark(#36414d,#c5ced7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{padding:28px 0 18px;border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--slate)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.sm{min-height:38px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0 0}
+.stat{padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-height:auto;display:block;font-weight:400}
+.stat b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.stat span{font-size:14px;color:var(--mut)}
+.stat.key{background:var(--yel);border-color:var(--yel);color:#101418}
+.stat.key span{color:#3b3410}
+.stat.on{outline:2px solid var(--ink);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding:18px 0}
+.bar input,.bar select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.bar input{flex:1 1 240px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding-bottom:40px}
+.med{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.med.x{border-color:var(--red)}
+.med.w{border-color:var(--amb)}
+.mh{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.mh h3{margin:0;font-size:19px;line-height:1.25}
+.mh .z{color:var(--mut);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.tag.x{color:var(--red);border-color:currentColor;background:transparent}
+.tag.w{color:var(--amb);border-color:currentColor;background:transparent}
+.tag.ok{color:var(--ok);border-color:currentColor;background:transparent}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kv div{background:var(--card);border-radius:10px;padding:8px 10px}
+.kv small{display:block;color:var(--mut);font-size:13px}
+.kv strong{font-size:17px}
+.meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--slate)}
+.note{font-size:14px;color:var(--mut);margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.acts .pri{flex:1}
+.empty{text-align:center;padding:60px 16px;color:var(--mut);grid-column:1/-1}
+.empty h2{color:var(--ink);font-size:24px;margin:0 0 6px}
+.banner{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--mut)}
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0008}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:21px}
+.db{padding:16px 20px;max-height:70vh;overflow:auto}
+.df{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.f label.full{grid-column:1/-1}
+.f input,.f select,.f textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px;font-weight:400}
+.f textarea{min-height:70px;resize:vertical}
+.f .hint{font-weight:400;color:var(--mut);font-size:13px}
+@media(max-width:520px){.f{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log li span{color:var(--mut);font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+.toast.show{display:flex}
+.toast button{background:transparent;color:var(--yel);border-color:transparent;min-height:38px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-weight:600}
+.sql{margin:0 0 18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sql summary{cursor:pointer;font-weight:700;min-height:28px}
+.sql textarea{width:100%;min-height:90px;font:14px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+.sql table{border-collapse:collapse;font-size:14px}.sql th,.sql td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+pre,.scroll{overflow-x:auto}
+.sample{font-size:13px;color:var(--mut);margin:0 0 10px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Kotak obat</h1>
+    <p class="sub">Stok, dosis, tanggal kedaluwarsa, dan pemakaian obat di rumah.</p>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button id="bCsv">Unduh CSV</button>
+    <button id="bBak">Cadangkan</button>
+    <label class="btn" for="fileIn">Pulihkan<input id="fileIn" type="file" accept=".json" hidden></label>
+    <button id="bAdd" class="pri">+ Tambah obat</button>
+   </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="banner" id="banner" hidden></div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="bar">
+  <input id="q" type="search" placeholder="Cari nama, zat aktif, kegunaan…" aria-label="Cari obat">
+  <select id="sort" aria-label="Urutkan">
+   <option value="exp">Urut: kedaluwarsa terdekat</option>
+   <option value="nama">Urut: nama A–Z</option>
+   <option value="stok">Urut: stok paling sedikit</option>
+   <option value="beli">Urut: terakhir dibeli</option>
+  </select>
+ </div>
+ <details class="sql" id="sqlBox"><summary>Kueri SQL (DuckDB)</summary>
+  <p class="note">Tabel: <code>obat</code> dan <code>pemakaian</code>. Kueri baca saja disarankan; perubahan lewat SQL juga tersimpan.</p>
+  <textarea id="sqlIn" spellcheck="false">SELECT nama, dosis, stok, satuan, exp, exp - current_date AS sisa_hari
+FROM obat ORDER BY exp;</textarea>
+  <div style="display:flex;gap:8px;margin:8px 0"><button id="sqlRun" class="pri sm">Jalankan</button></div>
+  <div class="scroll" id="sqlOut"></div>
+ </details>
+ <div class="grid" id="grid"><div class="empty"><h2>Memuat…</h2></div></div>
+</main>
+
+<dialog id="dlg">
+ <form id="form" method="dialog">
+  <div class="dh"><h2 id="dTitle">Tambah obat</h2><button type="button" class="sm" data-close>Tutup</button></div>
+  <div class="db">
+   <div class="f">
+    <label class="full">Nama obat *<input id="fNama" required placeholder="mis. Paracetamol"></label>
+    <label>Zat aktif / kandungan<input id="fZat" placeholder="mis. Paracetamol"></label>
+    <label>Dosis per satuan (mg)<input id="fDosis" type="number" min="0" step="any" placeholder="500"></label>
+    <label>Bentuk<select id="fBentuk"><option>Tablet</option><option>Kapsul</option><option>Kaplet</option><option>Sirup</option><option>Salep / krim</option><option>Tetes</option><option>Inhaler</option><option>Injeksi</option><option>Puyer</option><option>Lainnya</option></select></label>
+    <label>Satuan stok<input id="fSatuan" placeholder="tablet, ml, strip…" value="tablet"></label>
+    <label>Jumlah stok<input id="fStok" type="number" min="0" step="any" placeholder="10"></label>
+    <label>Stok awal saat beli<span class="hint">untuk bar sisa stok</span><input id="fAwal" type="number" min="0" step="any"></label>
+    <label>Jumlah per pakai<input id="fPer" type="number" min="0" step="any" value="1"></label>
+    <label>Berapa kali sehari<input id="fKali" type="number" min="0" step="any" placeholder="3"></label>
+    <label>Tanggal beli<input id="fBeli" type="date"></label>
+    <label>Tanggal kedaluwarsa *<input id="fExp" type="date" required></label>
+    <label>Untuk (indikasi)<input id="fUntuk" placeholder="demam, nyeri…"></label>
+    <label>Aturan pakai<input id="fAturan" placeholder="sesudah makan"></label>
+    <label>Resep dokter?<select id="fResep"><option value="">Tidak / bebas</option><option value="ya">Ya, obat resep</option></select></label>
+    <label>Untuk siapa<input id="fSiapa" placeholder="semua, anak, …"></label>
+    <label>Tempat simpan<input id="fSimpan" placeholder="lemari dapur, kulkas…"></label>
+    <label>Harga (Rp)<input id="fHarga" type="number" min="0" step="any"></label>
+    <label class="full">Catatan<textarea id="fCatatan" placeholder="efek samping, peringatan, sisa sesudah dibuka…"></textarea></label>
+   </div>
+  </div>
+  <div class="df"><button type="button" id="bDel" class="sm" hidden>Hapus</button><span style="flex:1"></span><button type="button" data-close>Batal</button><button type="submit" class="pri">Simpan</button></div>
+ </form>
+</dialog>
+
+<dialog id="dLog">
+ <div class="dh"><h2 id="lTitle">Riwayat</h2><button type="button" class="sm" data-close>Tutup</button></div>
+ <div class="db">
+  <div class="f" style="margin-bottom:14px">
+   <label>Jumlah dipakai<input id="lJml" type="number" min="0" step="any" value="1"></label>
+   <label>Catatan<input id="lCat" placeholder="opsional"></label>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="pri" id="lAdd">Catat pemakaian</button><button type="button" id="lRestock">Tambah stok</button></div>
+  <ul class="log" id="lList"></ul>
+ </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Batalkan</button></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
