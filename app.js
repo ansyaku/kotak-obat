@@ -136,7 +136,7 @@ function render() {
     const last = (m.log || []).filter(l => l.n > 0).slice(-1)[0];
     const id = esc(m.id);
     return `<article class="med ${s.lvl}">
-   <div class="mh"><div><h3>${esc(m.nama)}${m.dosis != null ? ' ' + fmtN(m.dosis) + ' mg' : ''}</h3><div class="z">${esc([m.zat, m.bentuk, m.produsen].filter(Boolean).join(' · '))}</div></div></div>
+   <div class="mh"><div><h3>${esc(m.nama)}${m.dosis != null ? ' ' + fmtN(m.dosis) + ' mg' : ''}</h3><div class="z">${esc([m.zat, m.bentuk].filter(Boolean).join(' · '))}</div><div class="pt">${m.produsen ? esc(m.produsen) : '<span class="none">PT pembuat belum diisi</span>'}</div></div></div>
    <div class="tags">${s.tags.map(([c, t]) => `<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>
    <div class="kv">
     <div><small>Stok</small><strong>${fmtN(m.stok)}</strong> <small style="display:inline">${esc(m.satuan || '')}</small></div>
