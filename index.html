@@ -5,38 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kotak obat</title>
 <meta name="claude:search" content="Aplikasi pencatat obat-obatan pribadi: simpan nama obat, dosis (mg), stok, tanggal beli, tanggal kedaluwarsa, aturan pakai, dan riwayat pemakaian. Menandai obat yang sudah atau hampir kedaluwarsa dan stok yang menipis. Mirip inventaris kotak P3K atau pengingat obat.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e3b43'/%3E%3Cg transform='rotate(-45 32 32)'%3E%3Crect x='12' y='22' width='40' height='20' rx='10' fill='%23f4efe4'/%3E%3Cpath d='M32 22h10a10 10 0 0 1 0 20H32z' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#0e3b43">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5a6672,#9aa6b2);--line:light-dark(#e3e7eb,#262d35);--card:light-dark(#f6f8fa,#171d23);--yel:#ffd84a;--red:light-dark(#c62828,#ff6b6b);--amb:light-dark(#a15c00,#ffb547);--ok:light-dark(#1f6f43,#5fd08f);--slate:light-dark(#36414d,#c5ced7)}
+:root{color-scheme:light dark;--bg:light-dark(#f5f3ee,#0c1417);--surf:light-dark(#ffffff,#132026);--ink:light-dark(#1b2a30,#e9eeec);--mut:light-dark(#66757a,#93a5aa);--line:light-dark(#e4e0d6,#22343b);--card:light-dark(#f8f6f1,#18282f);--teal:light-dark(#0e3b43,#0b2e35);--pri:light-dark(#0e5560,#6cc2c9);--gold:#c9a45c;--yel:#c9a45c;--red:light-dark(#b3261e,#ff8a80);--amb:light-dark(#9a6200,#e8b65a);--ok:light-dark(#2e6b57,#7fcfae);--slate:light-dark(#0e5560,#6cc2c9)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
-header{padding:28px 0 18px;border-bottom:1px solid var(--line)}
+header{padding:30px 0 22px;background:var(--teal);color:#f4efe4}
+header .sub{color:#b9cdc9}
+header .banner{background:#ffffff14;border-color:#ffffff22;color:#cfe0dc}
+header button,header .btn{background:#ffffff10;border-color:#ffffff30;color:#f4efe4}
+header button:hover,header .btn:hover{background:#ffffff22;border-color:#ffffff60}
+header button.pri{background:var(--gold);border-color:var(--gold);color:#1b2a30}
+header .stat{background:#ffffff0d;border-color:#ffffff22;color:#f4efe4}
+header .stat span{color:#b9cdc9}
+header .stat.on{outline-color:var(--gold)}
+.logo{display:flex;gap:14px;align-items:center}.logo svg{flex:none;width:48px;height:48px}
 .top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
 .sub{color:var(--mut);margin:6px 0 0;font-size:15px}
 button,select,input,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surf);cursor:pointer;font-weight:600}
 button:hover{border-color:var(--slate)}
-button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--pri);color:light-dark(#fff,#0c1417);border-color:var(--pri)}
 button.sm{min-height:38px;padding:0 12px;font-size:14px}
-:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0 0}
 .stat{padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-height:auto;display:block;font-weight:400}
 .stat b{display:block;font-size:34px;line-height:1.1;font-weight:800}
 .stat span{font-size:14px;color:var(--mut)}
 .stat.key{background:var(--yel);border-color:var(--yel);color:#101418}
-.stat.key span{color:#3b3410}
+.stat.key span{color:#3d2f12}
 .stat.on{outline:2px solid var(--ink);outline-offset:1px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;padding:18px 0}
-.bar input,.bar select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.bar input,.bar select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--surf);font-size:16px}
 .bar input{flex:1 1 240px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding-bottom:40px}
-.med{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
-.med.x{border-color:var(--red)}
-.med.w{border-color:var(--amb)}
+.med{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--surf);box-shadow:0 1px 2px #0e3b430d,0 8px 24px -12px #0e3b4326;display:flex;flex-direction:column;gap:10px}
+.med.x{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.med.w{border-color:var(--amb);box-shadow:inset 4px 0 0 var(--amb)}
 .mh{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .mh h3{margin:0;font-size:19px;line-height:1.25}
 .mh .z{color:var(--mut);font-size:14px}
@@ -50,14 +61,14 @@ button.sm{min-height:38px;padding:0 12px;font-size:14px}
 .kv small{display:block;color:var(--mut);font-size:13px}
 .kv strong{font-size:17px}
 .meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;background:var(--slate)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--gold))}
 .note{font-size:14px;color:var(--mut);margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .acts .pri{flex:1}
 .empty{text-align:center;padding:60px 16px;color:var(--mut);grid-column:1/-1}
 .empty h2{color:var(--ink);font-size:24px;margin:0 0 6px}
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--mut)}
-dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));background:var(--surf);color:var(--ink);box-shadow:0 20px 60px #0005}
 dialog::backdrop{background:#0008}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
 .dh h2{margin:0;font-size:21px}
@@ -66,18 +77,18 @@ dialog::backdrop{background:#0008}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .f label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
 .f label.full{grid-column:1/-1}
-.f input,.f select,.f textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px;font-weight:400}
+.f input,.f select,.f textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px;font-weight:400}
 .f textarea{min-height:70px;resize:vertical}
 .f .hint{font-weight:400;color:var(--mut);font-size:13px}
 @media(max-width:520px){.f{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .log{list-style:none;margin:0;padding:0}
 .log li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .log li span{color:var(--mut);font-size:14px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e3b43;color:#f4efe4;padding:8px 8px 8px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
 .toast.show{display:flex}
-.toast button{background:transparent;color:var(--yel);border-color:transparent;min-height:38px}
+.toast button{background:transparent;color:var(--gold);border-color:transparent;min-height:38px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-weight:600}
-.sql{margin:0 0 18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sql{margin:0 0 18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--surf)}
 .sql summary{cursor:pointer;font-weight:700;min-height:28px}
 .sql textarea{width:100%;min-height:90px;font:14px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
 .sql table{border-collapse:collapse;font-size:14px}.sql th,.sql td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
@@ -89,9 +100,12 @@ pre,.scroll{overflow-x:auto}
 <header>
  <div class="wrap">
   <div class="top">
-   <div>
+   <div class="logo">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ffffff14"/><g transform="rotate(-45 32 32)"><rect x="12" y="22" width="40" height="20" rx="10" fill="#f4efe4"/><path d="M32 22h10a10 10 0 0 1 0 20H32z" fill="#c9a45c"/></g></svg>
+    <div>
     <h1>Kotak obat</h1>
     <p class="sub">Stok, dosis, tanggal kedaluwarsa, dan pemakaian obat di rumah.</p>
+    </div>
    </div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button id="bCsv">Unduh CSV</button>
