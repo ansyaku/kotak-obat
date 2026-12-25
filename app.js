@@ -8,7 +8,16 @@ const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pa
 const pd = s => { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const daysTo = s => { const d = pd(s); if (!d) return null; return Math.round((d - pd(todayStr())) / 864e5); };
 const fmtD = s => { const d = pd(s); return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'; };
-const num = v => v === '' || v == null ? null : Number(v);
+// Terima "2,5", "2.5", "1.000" (ribuan), "15.000,50". Kosong/tidak valid -> null.
+const num = v => {
+  v = String(v ?? '').trim().replace(/\s|rp/gi, '');
+  if (!v) return null;
+  if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+const numStr = n => n == null ? '' : String(n).replace('.', ',');
 const fmtN = n => n == null ? '–' : (+n).toLocaleString('id-ID', { maximumFractionDigits: 2 });
 const fmtMg = n => (+n).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mg';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -172,7 +181,7 @@ function openForm(id) {
   editId = id;
   $('ptList').innerHTML = [...new Set(meds.map(m => m.produsen).filter(Boolean))].sort().map(p => `<option value="${esc(p)}">`).join('');
   const m = meds.find(x => x.id === id) || { bentuk: 'Tablet', satuan: 'tablet', per: 1, beli: todayStr() };
-  for (const [k, i] of Object.entries(F)) $(i).value = m[k] ?? '';
+  for (const [k, i] of Object.entries(F)) $(i).value = NUMS.includes(k) ? numStr(m[k]) : m[k] ?? '';
   document.querySelectorAll('.krow').forEach(r => { const n = +r.dataset.k; r.hidden = n > 1 && !(m[KN[n - 1][0]] || m[KN[n - 1][1]] != null); });
   kBtn();
   $('zatList').innerHTML = [...new Set(meds.flatMap(x => kand(x).map(k => k.z)).filter(Boolean))].sort().map(z => `<option value="${esc(z)}">`).join('');
@@ -220,7 +229,7 @@ document.addEventListener('click', e => {
 /* ---------- pemakaian ---------- */
 async function use(id, n, note) {
   const m = meds.find(x => x.id === id); if (!m) return;
-  n = Number(n) || 0;
+  n = typeof n === 'number' ? n : num(n) || 0;
   const { log, ...before } = m;
   const c = { ...before, stok: Math.max(0, (m.stok || 0) - n), diubah: Date.now() };
   if (n < 0 && c.stok > (c.awal || 0)) c.awal = c.stok;
@@ -237,7 +246,7 @@ function renderLog() {
     : '<li><span>Belum ada catatan pemakaian.</span></li>';
 }
 $('lAdd').addEventListener('click', () => { use(logId, $('lJml').value, $('lCat').value.trim()); $('lCat').value = ''; });
-$('lRestock').addEventListener('click', () => { use(logId, -(Number($('lJml').value) || 0), $('lCat').value.trim() || 'beli lagi'); $('lCat').value = ''; });
+$('lRestock').addEventListener('click', () => { use(logId, -(num($('lJml').value) || 0), $('lCat').value.trim() || 'beli lagi'); $('lCat').value = ''; });
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
@@ -245,7 +254,7 @@ document.addEventListener('click', e => {
   if (t.dataset.f) { filter = filter === t.dataset.f ? 'all' : t.dataset.f; render(); }
   else if (t.dataset.use) { const m = meds.find(x => x.id === t.dataset.use); if (m) use(m.id, m.per || 1); }
   else if (t.dataset.edit) openForm(t.dataset.edit);
-  else if (t.dataset.log) { logId = t.dataset.log; const m = meds.find(x => x.id === logId); $('lJml').value = m?.per || 1; renderLog(); $('dLog').showModal(); }
+  else if (t.dataset.log) { logId = t.dataset.log; const m = meds.find(x => x.id === logId); $('lJml').value = numStr(m?.per || 1); renderLog(); $('dLog').showModal(); }
   else if ('add' in t.dataset) openForm(null);
   else if ('close' in t.dataset) t.closest('dialog').close();
 });

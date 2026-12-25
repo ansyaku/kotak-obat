@@ -152,19 +152,19 @@ FROM obat ORDER BY exp;</textarea>
    <div class="f">
     <label class="full">Nama obat *<input id="fNama" required placeholder="mis. Paracetamol"></label>
     <div class="full kand"><div class="klab">Zat aktif / kandungan <span class="hint">dosis per satuan, maks. 4</span></div>
-     <div class="krow" data-k="1"><input id="fZat" aria-label="Zat aktif 1" placeholder="mis. Paracetamol" list="zatList"><input id="fDosis" type="number" min="0" step="any" aria-label="Dosis zat aktif 1 (mg)" placeholder="0,0"><span class="mg">mg</span><span></span></div>
-     <div class="krow" data-k="2" hidden><input id="fZat2" aria-label="Zat aktif 2" placeholder="Zat aktif 2" list="zatList"><input id="fDosis2" type="number" min="0" step="any" aria-label="Dosis zat aktif 2 (mg)" placeholder="0,0"><span class="mg">mg</span><button type="button" class="sm" data-krm="2" aria-label="Hapus kandungan 2">✕</button></div>
-     <div class="krow" data-k="3" hidden><input id="fZat3" aria-label="Zat aktif 3" placeholder="Zat aktif 3" list="zatList"><input id="fDosis3" type="number" min="0" step="any" aria-label="Dosis zat aktif 3 (mg)" placeholder="0,0"><span class="mg">mg</span><button type="button" class="sm" data-krm="3" aria-label="Hapus kandungan 3">✕</button></div>
-     <div class="krow" data-k="4" hidden><input id="fZat4" aria-label="Zat aktif 4" placeholder="Zat aktif 4" list="zatList"><input id="fDosis4" type="number" min="0" step="any" aria-label="Dosis zat aktif 4 (mg)" placeholder="0,0"><span class="mg">mg</span><button type="button" class="sm" data-krm="4" aria-label="Hapus kandungan 4">✕</button></div>
+     <div class="krow" data-k="1"><input id="fZat" aria-label="Zat aktif 1" placeholder="mis. Paracetamol" list="zatList"><input id="fDosis" type="text" inputmode="decimal" autocomplete="off" aria-label="Dosis zat aktif 1 (mg)" placeholder="0,0"><span class="mg">mg</span><span></span></div>
+     <div class="krow" data-k="2" hidden><input id="fZat2" aria-label="Zat aktif 2" placeholder="Zat aktif 2" list="zatList"><input id="fDosis2" type="text" inputmode="decimal" autocomplete="off" aria-label="Dosis zat aktif 2 (mg)" placeholder="0,0"><span class="mg">mg</span><button type="button" class="sm" data-krm="2" aria-label="Hapus kandungan 2">✕</button></div>
+     <div class="krow" data-k="3" hidden><input id="fZat3" aria-label="Zat aktif 3" placeholder="Zat aktif 3" list="zatList"><input id="fDosis3" type="text" inputmode="decimal" autocomplete="off" aria-label="Dosis zat aktif 3 (mg)" placeholder="0,0"><span class="mg">mg</span><button type="button" class="sm" data-krm="3" aria-label="Hapus kandungan 3">✕</button></div>
+     <div class="krow" data-k="4" hidden><input id="fZat4" aria-label="Zat aktif 4" placeholder="Zat aktif 4" list="zatList"><input id="fDosis4" type="text" inputmode="decimal" autocomplete="off" aria-label="Dosis zat aktif 4 (mg)" placeholder="0,0"><span class="mg">mg</span><button type="button" class="sm" data-krm="4" aria-label="Hapus kandungan 4">✕</button></div>
      <button type="button" class="sm" id="kAdd">+ Tambah kandungan</button><datalist id="zatList"></datalist>
     </div>
     <label class="full">Produsen (PT pembuat)<input id="fProdusen" placeholder="mis. PT Kimia Farma Tbk" list="ptList"><datalist id="ptList"></datalist></label>
     <label>Bentuk<select id="fBentuk"><option>Tablet</option><option>Kapsul</option><option>Kaplet</option><option>Sirup</option><option>Salep / krim</option><option>Tetes</option><option>Inhaler</option><option>Injeksi</option><option>Puyer</option><option>Lainnya</option></select></label>
     <label>Satuan stok<input id="fSatuan" placeholder="tablet, ml, strip…" value="tablet"></label>
-    <label>Jumlah stok<input id="fStok" type="number" min="0" step="any" placeholder="10"></label>
-    <label>Stok awal saat beli<span class="hint">untuk bar sisa stok</span><input id="fAwal" type="number" min="0" step="any"></label>
-    <label>Jumlah per pakai<input id="fPer" type="number" min="0" step="any" value="1"></label>
-    <label>Berapa kali sehari<input id="fKali" type="number" min="0" step="any" placeholder="3"></label>
+    <label>Jumlah stok<input id="fStok" type="text" inputmode="decimal" autocomplete="off" placeholder="10"></label>
+    <label>Stok awal saat beli<span class="hint">untuk bar sisa stok</span><input id="fAwal" type="text" inputmode="decimal" autocomplete="off"></label>
+    <label>Jumlah per pakai<input id="fPer" type="text" inputmode="decimal" autocomplete="off" value="1"></label>
+    <label>Berapa kali sehari<input id="fKali" type="text" inputmode="decimal" autocomplete="off" placeholder="3"></label>
     <label>Tanggal beli<input id="fBeli" type="date"></label>
     <label>Tanggal kedaluwarsa *<input id="fExp" type="date" required></label>
     <label>Untuk (indikasi)<input id="fUntuk" placeholder="demam, nyeri…"></label>
@@ -172,7 +172,7 @@ FROM obat ORDER BY exp;</textarea>
     <label>Resep dokter?<select id="fResep"><option value="">Tidak / bebas</option><option value="ya">Ya, obat resep</option></select></label>
     <label>Untuk siapa<input id="fSiapa" placeholder="semua, anak, …"></label>
     <label>Tempat simpan<input id="fSimpan" placeholder="lemari dapur, kulkas…"></label>
-    <label>Harga (Rp)<input id="fHarga" type="number" min="0" step="any"></label>
+    <label>Harga (Rp)<input id="fHarga" type="text" inputmode="decimal" autocomplete="off"></label>
     <label class="full">Catatan<textarea id="fCatatan" placeholder="efek samping, peringatan, sisa sesudah dibuka…"></textarea></label>
    </div>
   </div>
@@ -184,7 +184,7 @@ FROM obat ORDER BY exp;</textarea>
  <div class="dh"><h2 id="lTitle">Riwayat</h2><button type="button" class="sm" data-close>Tutup</button></div>
  <div class="db">
   <div class="f" style="margin-bottom:14px">
-   <label>Jumlah dipakai<input id="lJml" type="number" min="0" step="any" value="1"></label>
+   <label>Jumlah dipakai<input id="lJml" type="text" inputmode="decimal" autocomplete="off" value="1"></label>
    <label>Catatan<input id="lCat" placeholder="opsional"></label>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="pri" id="lAdd">Catat pemakaian</button><button type="button" id="lRestock">Tambah stok</button></div>
@@ -194,6 +194,6 @@ FROM obat ORDER BY exp;</textarea>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Batalkan</button></div>
 
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
