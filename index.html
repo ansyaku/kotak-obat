@@ -14,7 +14,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.wrap{max-width:1400px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
 header{padding:30px 0 22px;background:var(--teal);color:#f4efe4}
 header .sub{color:#b9cdc9}
 header .banner{background:#ffffff14;border-color:#ffffff22;color:#cfe0dc}
@@ -44,29 +44,30 @@ button.sm{min-height:38px;padding:0 12px;font-size:14px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;padding:18px 0}
 .bar input,.bar select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--surf);font-size:16px}
 .bar input{flex:1 1 240px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding-bottom:40px}
-.med{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--surf);box-shadow:0 1px 2px #0e3b430d,0 8px 24px -12px #0e3b4326;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;padding-bottom:40px}
+.med{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surf);box-shadow:0 1px 2px #0e3b430d,0 8px 24px -12px #0e3b4326;display:flex;flex-direction:column;gap:10px}
 .med.x{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
 .med.w{border-color:var(--amb);box-shadow:inset 4px 0 0 var(--amb)}
 .mh{display:flex;justify-content:space-between;gap:10px;align-items:start}
-.mh h3{margin:0;font-size:19px;line-height:1.25}
+.mh h3{margin:0;font-size:17px;line-height:1.25}
 .mh .z{color:var(--mut);font-size:14px}
 .mh .pt{font-size:14px;font-weight:600;color:var(--pri)}
 .mh .pt .none{font-weight:400;font-style:italic;color:var(--mut)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
 .tag.x{color:var(--red);border-color:currentColor;background:transparent}
 .tag.w{color:var(--amb);border-color:currentColor;background:transparent}
 .tag.ok{color:var(--ok);border-color:currentColor;background:transparent}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kv div{background:var(--card);border-radius:10px;padding:8px 10px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kv div:first-child{grid-column:1/-1;display:flex;align-items:baseline;gap:6px}.kv div:first-child small:first-child{margin-right:auto}
+.kv div{background:var(--card);border-radius:9px;padding:6px 9px}
 .kv small{display:block;color:var(--mut);font-size:13px}
 .kv strong{font-size:17px}
 .meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--gold))}
 .note{font-size:14px;color:var(--mut);margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.acts .pri{flex:1}
+.acts .pri{flex:1 1 100%}.acts button:not(.pri){flex:1}
 .empty{text-align:center;padding:60px 16px;color:var(--mut);grid-column:1/-1}
 .empty h2{color:var(--ink);font-size:24px;margin:0 0 6px}
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--mut)}
@@ -87,7 +88,7 @@ dialog::backdrop{background:#0008}
 .krow .mg{color:var(--mut);font-size:14px}.krow button{min-height:40px;padding:0;width:40px}
 #kAdd{align-self:flex-start}
 .f .hint{font-weight:400;color:var(--mut);font-size:13px}
-@media(max-width:520px){.f{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.f{grid-template-columns:1fr}}
 .log{list-style:none;margin:0;padding:0}
 .log li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .log li span{color:var(--mut);font-size:14px}
@@ -194,6 +195,6 @@ FROM obat ORDER BY exp;</textarea>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Batalkan</button></div>
 
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>
