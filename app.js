@@ -10,6 +10,7 @@ const daysTo = s => { const d = pd(s); if (!d) return null; return Math.round((d
 const fmtD = s => { const d = pd(s); return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'; };
 const num = v => v === '' || v == null ? null : Number(v);
 const fmtN = n => n == null ? '–' : (+n).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+const fmtMg = n => (+n).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mg';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 let meds = [], filter = 'all', editId = null, logId = null, undoFn = null, tTimer = null, conn = null;
@@ -145,8 +146,8 @@ function render() {
     const id = esc(m.id);
     return `<article class="med ${s.lvl}">
    <div class="mh"><div>${(() => { const k = kand(m); return k.length > 1
-      ? `<h3>${esc(m.nama)}</h3><div class="z">${esc(k.map(x => [x.z, x.d != null ? fmtN(x.d) + ' mg' : ''].filter(Boolean).join(' ')).join(' + '))}${m.bentuk ? ' · ' + esc(m.bentuk) : ''}</div>`
-      : `<h3>${esc(m.nama)}${m.dosis != null ? ' ' + fmtN(m.dosis) + ' mg' : ''}</h3><div class="z">${esc([m.zat, m.bentuk].filter(Boolean).join(' · '))}</div>`; })()}<div class="pt">${m.produsen ? esc(m.produsen) : '<span class="none">PT pembuat belum diisi</span>'}</div></div></div>
+      ? `<h3>${esc(m.nama)}</h3><div class="z">${esc(k.map(x => [x.z, x.d != null ? fmtMg(x.d) : ''].filter(Boolean).join(' ')).join(' + '))}${m.bentuk ? ' · ' + esc(m.bentuk) : ''}</div>`
+      : `<h3>${esc(m.nama)}${m.dosis != null ? ' ' + fmtMg(m.dosis) : ''}</h3><div class="z">${esc([m.zat, m.bentuk].filter(Boolean).join(' · '))}</div>`; })()}<div class="pt">${m.produsen ? esc(m.produsen) : '<span class="none">PT pembuat belum diisi</span>'}</div></div></div>
    <div class="tags">${s.tags.map(([c, t]) => `<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>
    <div class="kv">
     <div><small>Stok</small><strong>${fmtN(m.stok)}</strong> <small style="display:inline">${esc(m.satuan || '')}</small></div>
@@ -187,7 +188,7 @@ $('form').addEventListener('submit', async e => {
   for (const [k, i] of Object.entries(F)) m[k] = NUMS.includes(k) ? num($(i).value) : $(i).value.trim();
   if (m.awal == null && m.stok != null && !old) m.awal = m.stok;
   const ks = kand(m);
-  KN.forEach(([z, d], i) => { m[z] = ks[i]?.z || ''; m[d] = ks[i]?.d ?? null; });
+  KN.forEach(([z, d], i) => { m[z] = ks[i]?.z || ''; m[d] = ks[i]?.d != null ? Math.round(ks[i].d * 10) / 10 : null; });
   m.diubah = Date.now();
   $('dlg').close();
   await putObat(m); await commit();

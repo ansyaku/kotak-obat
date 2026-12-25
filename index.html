@@ -152,10 +152,10 @@ FROM obat ORDER BY exp;</textarea>
    <div class="f">
     <label class="full">Nama obat *<input id="fNama" required placeholder="mis. Paracetamol"></label>
     <div class="full kand"><div class="klab">Zat aktif / kandungan <span class="hint">dosis per satuan, maks. 4</span></div>
-     <div class="krow" data-k="1"><input id="fZat" aria-label="Zat aktif 1" placeholder="mis. Paracetamol" list="zatList"><input id="fDosis" type="number" min="0" step="any" aria-label="Dosis zat aktif 1 (mg)" placeholder="mg"><span class="mg">mg</span><span></span></div>
-     <div class="krow" data-k="2" hidden><input id="fZat2" aria-label="Zat aktif 2" placeholder="Zat aktif 2" list="zatList"><input id="fDosis2" type="number" min="0" step="any" aria-label="Dosis zat aktif 2 (mg)" placeholder="mg"><span class="mg">mg</span><button type="button" class="sm" data-krm="2" aria-label="Hapus kandungan 2">✕</button></div>
-     <div class="krow" data-k="3" hidden><input id="fZat3" aria-label="Zat aktif 3" placeholder="Zat aktif 3" list="zatList"><input id="fDosis3" type="number" min="0" step="any" aria-label="Dosis zat aktif 3 (mg)" placeholder="mg"><span class="mg">mg</span><button type="button" class="sm" data-krm="3" aria-label="Hapus kandungan 3">✕</button></div>
-     <div class="krow" data-k="4" hidden><input id="fZat4" aria-label="Zat aktif 4" placeholder="Zat aktif 4" list="zatList"><input id="fDosis4" type="number" min="0" step="any" aria-label="Dosis zat aktif 4 (mg)" placeholder="mg"><span class="mg">mg</span><button type="button" class="sm" data-krm="4" aria-label="Hapus kandungan 4">✕</button></div>
+     <div class="krow" data-k="1"><input id="fZat" aria-label="Zat aktif 1" placeholder="mis. Paracetamol" list="zatList"><input id="fDosis" type="number" min="0" step="any" aria-label="Dosis zat aktif 1 (mg)" placeholder="0,0"><span class="mg">mg</span><span></span></div>
+     <div class="krow" data-k="2" hidden><input id="fZat2" aria-label="Zat aktif 2" placeholder="Zat aktif 2" list="zatList"><input id="fDosis2" type="number" min="0" step="any" aria-label="Dosis zat aktif 2 (mg)" placeholder="0,0"><span class="mg">mg</span><button type="button" class="sm" data-krm="2" aria-label="Hapus kandungan 2">✕</button></div>
+     <div class="krow" data-k="3" hidden><input id="fZat3" aria-label="Zat aktif 3" placeholder="Zat aktif 3" list="zatList"><input id="fDosis3" type="number" min="0" step="any" aria-label="Dosis zat aktif 3 (mg)" placeholder="0,0"><span class="mg">mg</span><button type="button" class="sm" data-krm="3" aria-label="Hapus kandungan 3">✕</button></div>
+     <div class="krow" data-k="4" hidden><input id="fZat4" aria-label="Zat aktif 4" placeholder="Zat aktif 4" list="zatList"><input id="fDosis4" type="number" min="0" step="any" aria-label="Dosis zat aktif 4 (mg)" placeholder="0,0"><span class="mg">mg</span><button type="button" class="sm" data-krm="4" aria-label="Hapus kandungan 4">✕</button></div>
      <button type="button" class="sm" id="kAdd">+ Tambah kandungan</button><datalist id="zatList"></datalist>
     </div>
     <label class="full">Produsen (PT pembuat)<input id="fProdusen" placeholder="mis. PT Kimia Farma Tbk" list="ptList"><datalist id="ptList"></datalist></label>
@@ -194,6 +194,6 @@ FROM obat ORDER BY exp;</textarea>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Batalkan</button></div>
 
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>
