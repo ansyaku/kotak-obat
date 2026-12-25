@@ -120,7 +120,7 @@ pre,.scroll{overflow-x:auto}
 </header>
 <main class="wrap">
  <div class="bar">
-  <input id="q" type="search" placeholder="Cari nama, zat aktif, kegunaan…" aria-label="Cari obat">
+  <input id="q" type="search" placeholder="Cari nama, zat aktif, produsen, kegunaan…" aria-label="Cari obat">
   <select id="sort" aria-label="Urutkan">
    <option value="exp">Urut: kedaluwarsa terdekat</option>
    <option value="nama">Urut: nama A–Z</option>
@@ -146,6 +146,7 @@ FROM obat ORDER BY exp;</textarea>
     <label class="full">Nama obat *<input id="fNama" required placeholder="mis. Paracetamol"></label>
     <label>Zat aktif / kandungan<input id="fZat" placeholder="mis. Paracetamol"></label>
     <label>Dosis per satuan (mg)<input id="fDosis" type="number" min="0" step="any" placeholder="500"></label>
+    <label class="full">Produsen (PT pembuat)<input id="fProdusen" placeholder="mis. PT Kimia Farma Tbk" list="ptList"><datalist id="ptList"></datalist></label>
     <label>Bentuk<select id="fBentuk"><option>Tablet</option><option>Kapsul</option><option>Kaplet</option><option>Sirup</option><option>Salep / krim</option><option>Tetes</option><option>Inhaler</option><option>Injeksi</option><option>Puyer</option><option>Lainnya</option></select></label>
     <label>Satuan stok<input id="fSatuan" placeholder="tablet, ml, strip…" value="tablet"></label>
     <label>Jumlah stok<input id="fStok" type="number" min="0" step="any" placeholder="10"></label>
