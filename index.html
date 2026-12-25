@@ -78,9 +78,14 @@ dialog::backdrop{background:#0008}
 .df{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .f label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
-.f label.full{grid-column:1/-1}
+.f .full{grid-column:1/-1}
 .f input,.f select,.f textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px;font-weight:400}
 .f textarea{min-height:70px;resize:vertical}
+.kand{display:flex;flex-direction:column;gap:8px}.klab{font-size:14px;font-weight:600}
+.krow{display:grid;grid-template-columns:minmax(0,1fr) 96px auto 40px;gap:8px;align-items:center}.krow[hidden]{display:none}
+.krow input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px}
+.krow .mg{color:var(--mut);font-size:14px}.krow button{min-height:40px;padding:0;width:40px}
+#kAdd{align-self:flex-start}
 .f .hint{font-weight:400;color:var(--mut);font-size:13px}
 @media(max-width:520px){.f{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .log{list-style:none;margin:0;padding:0}
@@ -146,8 +151,13 @@ FROM obat ORDER BY exp;</textarea>
   <div class="db">
    <div class="f">
     <label class="full">Nama obat *<input id="fNama" required placeholder="mis. Paracetamol"></label>
-    <label>Zat aktif / kandungan<input id="fZat" placeholder="mis. Paracetamol"></label>
-    <label>Dosis per satuan (mg)<input id="fDosis" type="number" min="0" step="any" placeholder="500"></label>
+    <div class="full kand"><div class="klab">Zat aktif / kandungan <span class="hint">dosis per satuan, maks. 4</span></div>
+     <div class="krow" data-k="1"><input id="fZat" aria-label="Zat aktif 1" placeholder="mis. Paracetamol" list="zatList"><input id="fDosis" type="number" min="0" step="any" aria-label="Dosis zat aktif 1 (mg)" placeholder="mg"><span class="mg">mg</span><span></span></div>
+     <div class="krow" data-k="2" hidden><input id="fZat2" aria-label="Zat aktif 2" placeholder="Zat aktif 2" list="zatList"><input id="fDosis2" type="number" min="0" step="any" aria-label="Dosis zat aktif 2 (mg)" placeholder="mg"><span class="mg">mg</span><button type="button" class="sm" data-krm="2" aria-label="Hapus kandungan 2">✕</button></div>
+     <div class="krow" data-k="3" hidden><input id="fZat3" aria-label="Zat aktif 3" placeholder="Zat aktif 3" list="zatList"><input id="fDosis3" type="number" min="0" step="any" aria-label="Dosis zat aktif 3 (mg)" placeholder="mg"><span class="mg">mg</span><button type="button" class="sm" data-krm="3" aria-label="Hapus kandungan 3">✕</button></div>
+     <div class="krow" data-k="4" hidden><input id="fZat4" aria-label="Zat aktif 4" placeholder="Zat aktif 4" list="zatList"><input id="fDosis4" type="number" min="0" step="any" aria-label="Dosis zat aktif 4 (mg)" placeholder="mg"><span class="mg">mg</span><button type="button" class="sm" data-krm="4" aria-label="Hapus kandungan 4">✕</button></div>
+     <button type="button" class="sm" id="kAdd">+ Tambah kandungan</button><datalist id="zatList"></datalist>
+    </div>
     <label class="full">Produsen (PT pembuat)<input id="fProdusen" placeholder="mis. PT Kimia Farma Tbk" list="ptList"><datalist id="ptList"></datalist></label>
     <label>Bentuk<select id="fBentuk"><option>Tablet</option><option>Kapsul</option><option>Kaplet</option><option>Sirup</option><option>Salep / krim</option><option>Tetes</option><option>Inhaler</option><option>Injeksi</option><option>Puyer</option><option>Lainnya</option></select></label>
     <label>Satuan stok<input id="fSatuan" placeholder="tablet, ml, strip…" value="tablet"></label>
@@ -184,6 +194,6 @@ FROM obat ORDER BY exp;</textarea>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Batalkan</button></div>
 
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

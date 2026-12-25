@@ -15,12 +15,20 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 let meds = [], filter = 'all', editId = null, logId = null, undoFn = null, tTimer = null, conn = null;
 
 /* ---------- DuckDB ---------- */
-const COLS = ['id', 'nama', 'zat', 'dosis', 'bentuk', 'satuan', 'stok', 'awal', 'per', 'kali', 'beli', 'exp', 'untuk', 'aturan', 'resep', 'siapa', 'simpan', 'harga', 'catatan', 'dibuat', 'diubah', 'produsen'];
+const COLS = ['id', 'nama', 'zat', 'dosis', 'bentuk', 'satuan', 'stok', 'awal', 'per', 'kali', 'beli', 'exp', 'untuk', 'aturan', 'resep', 'siapa', 'simpan', 'harga', 'catatan', 'dibuat', 'diubah', 'produsen', 'zat2', 'dosis2', 'zat3', 'dosis3', 'zat4', 'dosis4'];
+const KN = [['zat', 'dosis'], ['zat2', 'dosis2'], ['zat3', 'dosis3'], ['zat4', 'dosis4']];
+const kand = m => KN.map(([z, d]) => ({ z: m[z], d: m[d] })).filter(k => k.z || k.d != null);
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS obat(
  id VARCHAR PRIMARY KEY, nama VARCHAR, zat VARCHAR, dosis DOUBLE, bentuk VARCHAR, satuan VARCHAR,
  stok DOUBLE, awal DOUBLE, per DOUBLE, kali DOUBLE, beli DATE, exp DATE, untuk VARCHAR, aturan VARCHAR,
- resep VARCHAR, siapa VARCHAR, simpan VARCHAR, harga DOUBLE, catatan VARCHAR, dibuat DOUBLE, diubah DOUBLE, produsen VARCHAR);
+ resep VARCHAR, siapa VARCHAR, simpan VARCHAR, harga DOUBLE, catatan VARCHAR, dibuat DOUBLE, diubah DOUBLE, produsen VARCHAR,
+ zat2 VARCHAR, dosis2 DOUBLE, zat3 VARCHAR, dosis3 DOUBLE, zat4 VARCHAR, dosis4 DOUBLE);
+CREATE OR REPLACE VIEW kandungan AS
+ SELECT id AS obat_id, nama, 1 AS ke, zat, dosis FROM obat WHERE coalesce(zat,'') <> '' OR dosis IS NOT NULL
+ UNION ALL SELECT id, nama, 2, zat2, dosis2 FROM obat WHERE coalesce(zat2,'') <> '' OR dosis2 IS NOT NULL
+ UNION ALL SELECT id, nama, 3, zat3, dosis3 FROM obat WHERE coalesce(zat3,'') <> '' OR dosis3 IS NOT NULL
+ UNION ALL SELECT id, nama, 4, zat4, dosis4 FROM obat WHERE coalesce(zat4,'') <> '' OR dosis4 IS NOT NULL;
 CREATE TABLE IF NOT EXISTS pemakaian(id VARCHAR PRIMARY KEY, obat_id VARCHAR, t DOUBLE, n DOUBLE, catatan VARCHAR);`;
 
 async function initDb() {
@@ -123,7 +131,7 @@ function render() {
     return `<button class="stat${k === 'exp' && n ? ' key' : ''}${filter === k ? ' on' : ''}" data-f="${k}"><b>${n}</b><span>${lab}</span></button>`;
   }).join('');
   const q = $('q').value.trim().toLowerCase();
-  const list = meds.filter(cat[filter][1]).filter(m => !q || [m.nama, m.zat, m.produsen, m.untuk, m.siapa, m.simpan, m.catatan, m.bentuk].join(' ').toLowerCase().includes(q));
+  const list = meds.filter(cat[filter][1]).filter(m => !q || [m.nama, m.zat, m.zat2, m.zat3, m.zat4, m.produsen, m.untuk, m.siapa, m.simpan, m.catatan, m.bentuk].join(' ').toLowerCase().includes(q));
   const so = $('sort').value;
   list.sort((a, b) => so === 'nama' ? (a.nama || '').localeCompare(b.nama || '', 'id')
     : so === 'stok' ? (a.stok ?? 1e9) - (b.stok ?? 1e9)
@@ -136,7 +144,9 @@ function render() {
     const last = (m.log || []).filter(l => l.n > 0).slice(-1)[0];
     const id = esc(m.id);
     return `<article class="med ${s.lvl}">
-   <div class="mh"><div><h3>${esc(m.nama)}${m.dosis != null ? ' ' + fmtN(m.dosis) + ' mg' : ''}</h3><div class="z">${esc([m.zat, m.bentuk].filter(Boolean).join(' · '))}</div><div class="pt">${m.produsen ? esc(m.produsen) : '<span class="none">PT pembuat belum diisi</span>'}</div></div></div>
+   <div class="mh"><div>${(() => { const k = kand(m); return k.length > 1
+      ? `<h3>${esc(m.nama)}</h3><div class="z">${esc(k.map(x => [x.z, x.d != null ? fmtN(x.d) + ' mg' : ''].filter(Boolean).join(' ')).join(' + '))}${m.bentuk ? ' · ' + esc(m.bentuk) : ''}</div>`
+      : `<h3>${esc(m.nama)}${m.dosis != null ? ' ' + fmtN(m.dosis) + ' mg' : ''}</h3><div class="z">${esc([m.zat, m.bentuk].filter(Boolean).join(' · '))}</div>`; })()}<div class="pt">${m.produsen ? esc(m.produsen) : '<span class="none">PT pembuat belum diisi</span>'}</div></div></div>
    <div class="tags">${s.tags.map(([c, t]) => `<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>
    <div class="kv">
     <div><small>Stok</small><strong>${fmtN(m.stok)}</strong> <small style="display:inline">${esc(m.satuan || '')}</small></div>
@@ -154,14 +164,17 @@ function render() {
 }
 
 /* ---------- form ---------- */
-const F = { nama: 'fNama', zat: 'fZat', dosis: 'fDosis', bentuk: 'fBentuk', satuan: 'fSatuan', stok: 'fStok', awal: 'fAwal', per: 'fPer', kali: 'fKali', beli: 'fBeli', exp: 'fExp', untuk: 'fUntuk', aturan: 'fAturan', resep: 'fResep', siapa: 'fSiapa', simpan: 'fSimpan', harga: 'fHarga', catatan: 'fCatatan', produsen: 'fProdusen' };
-const NUMS = ['dosis', 'stok', 'awal', 'per', 'kali', 'harga'];
+const F = { nama: 'fNama', zat: 'fZat', dosis: 'fDosis', bentuk: 'fBentuk', satuan: 'fSatuan', stok: 'fStok', awal: 'fAwal', per: 'fPer', kali: 'fKali', beli: 'fBeli', exp: 'fExp', untuk: 'fUntuk', aturan: 'fAturan', resep: 'fResep', siapa: 'fSiapa', simpan: 'fSimpan', harga: 'fHarga', catatan: 'fCatatan', produsen: 'fProdusen', zat2: 'fZat2', dosis2: 'fDosis2', zat3: 'fZat3', dosis3: 'fDosis3', zat4: 'fZat4', dosis4: 'fDosis4' };
+const NUMS = ['dosis', 'dosis2', 'dosis3', 'dosis4', 'stok', 'awal', 'per', 'kali', 'harga'];
 function openForm(id) {
   if (!conn) return toast('Database masih dimuat…');
   editId = id;
   $('ptList').innerHTML = [...new Set(meds.map(m => m.produsen).filter(Boolean))].sort().map(p => `<option value="${esc(p)}">`).join('');
   const m = meds.find(x => x.id === id) || { bentuk: 'Tablet', satuan: 'tablet', per: 1, beli: todayStr() };
   for (const [k, i] of Object.entries(F)) $(i).value = m[k] ?? '';
+  document.querySelectorAll('.krow').forEach(r => { const n = +r.dataset.k; r.hidden = n > 1 && !(m[KN[n - 1][0]] || m[KN[n - 1][1]] != null); });
+  kBtn();
+  $('zatList').innerHTML = [...new Set(meds.flatMap(x => kand(x).map(k => k.z)).filter(Boolean))].sort().map(z => `<option value="${esc(z)}">`).join('');
   $('dTitle').textContent = id ? 'Ubah obat' : 'Tambah obat';
   $('bDel').hidden = !id;
   $('dlg').showModal(); $('fNama').focus();
@@ -173,6 +186,8 @@ $('form').addEventListener('submit', async e => {
   delete m.log;
   for (const [k, i] of Object.entries(F)) m[k] = NUMS.includes(k) ? num($(i).value) : $(i).value.trim();
   if (m.awal == null && m.stok != null && !old) m.awal = m.stok;
+  const ks = kand(m);
+  KN.forEach(([z, d], i) => { m[z] = ks[i]?.z || ''; m[d] = ks[i]?.d ?? null; });
   m.diubah = Date.now();
   $('dlg').close();
   await putObat(m); await commit();
@@ -186,6 +201,19 @@ $('bDel').addEventListener('click', async () => {
   await run('DELETE FROM obat WHERE id = ?', m.id);
   await commit();
   toast(m.nama + ' dihapus', async () => { const { log, ...o } = m; await putObat(o); for (const l of logs) await putLog(l); await commit(); });
+});
+
+const kBtn = () => { $('kAdd').hidden = ![...document.querySelectorAll('.krow')].some(r => r.hidden); };
+$('kAdd').addEventListener('click', () => {
+  const r = [...document.querySelectorAll('.krow')].find(r => r.hidden);
+  if (r) { r.hidden = false; r.querySelector('input').focus(); }
+  kBtn();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-krm]'); if (!b) return;
+  const r = b.closest('.krow'); r.hidden = true;
+  r.querySelectorAll('input').forEach(i => i.value = '');
+  kBtn();
 });
 
 /* ---------- pemakaian ---------- */
