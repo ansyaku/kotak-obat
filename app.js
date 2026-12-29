@@ -149,14 +149,21 @@ function render() {
     : (a.exp || '9999').localeCompare(b.exp || '9999'));
   if (!meds.length) { $('grid').innerHTML = `<div class="empty"><h2>Belum ada obat</h2><p>Tambahkan obat pertama: nama, dosis, stok, dan tanggal kedaluwarsanya.</p><button class="pri" data-add>+ Tambah obat</button></div>`; return; }
   if (!list.length) { $('grid').innerHTML = `<div class="empty"><h2>Tidak ada yang cocok</h2><p>Coba kata kunci atau filter lain.</p></div>`; return; }
-  $('grid').innerHTML = list.map(m => {
+  $('grid').innerHTML = `<table><thead><tr><th>Nama obat</th><th>Kedaluwarsa</th><th class="num">Jumlah</th></tr></thead><tbody>${list.map(m => {
+    const s = status(m), id = esc(m.id), b = c => `<button data-open="${id}">${c}</button>`;
+    return `<tr class="${s.lvl}"><td class="nm">${b(esc(m.nama))}</td><td class="dt">${b(fmtD(m.exp))}</td><td class="num">${b(`${fmtN(m.stok)} <span style="color:var(--mut);font-weight:400">${esc(m.satuan || '')}</span>`)}</td></tr>`;
+  }).join('')}</tbody></table>`;
+  if (detId) renderDet();
+}
+
+function card(m) {
     const s = status(m), pct = m.awal ? Math.max(0, Math.min(100, m.stok / m.awal * 100)) : null;
     const last = (m.log || []).filter(l => l.n > 0).slice(-1)[0];
     const id = esc(m.id);
     return `<article class="med ${s.lvl}">
    <div class="mh"><div>${(() => { const k = kand(m); return k.length > 1
-      ? `<h3>${esc(m.nama)}</h3><div class="z">${esc(k.map(x => [x.z, x.d != null ? fmtMg(x.d) : ''].filter(Boolean).join(' ')).join(' + '))}${m.bentuk ? ' · ' + esc(m.bentuk) : ''}</div>`
-      : `<h3>${esc(m.nama)}${m.dosis != null ? ' ' + fmtMg(m.dosis) : ''}</h3><div class="z">${esc([m.zat, m.bentuk].filter(Boolean).join(' · '))}</div>`; })()}<div class="pt">${m.produsen ? esc(m.produsen) : '<span class="none">PT pembuat belum diisi</span>'}</div></div></div>
+      ? `<div class="z">${esc(k.map(x => [x.z, x.d != null ? fmtMg(x.d) : ''].filter(Boolean).join(' ')).join(' + '))}${m.bentuk ? ' · ' + esc(m.bentuk) : ''}</div>`
+      : `<div class="z">${esc([m.zat, m.dosis != null ? fmtMg(m.dosis) : '', m.bentuk].filter(Boolean).join(' · '))}</div>`; })()}<div class="pt">${m.produsen ? esc(m.produsen) : '<span class="none">PT pembuat belum diisi</span>'}</div></div></div>
    <div class="tags">${s.tags.map(([c, t]) => `<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>
    <div class="kv">
     <div><small>Stok</small><strong>${fmtN(m.stok)}</strong> <small style="display:inline">${esc(m.satuan || '')}</small></div>
@@ -170,7 +177,13 @@ function render() {
    ${last ? `<p class="note">Terakhir dipakai ${esc(new Date(last.t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</p>` : ''}
    <div class="acts"><button class="pri sm" data-use="${id}">Pakai ${fmtN(m.per || 1)}</button><button class="sm" data-log="${id}">Riwayat</button><button class="sm" data-edit="${id}">Ubah</button></div>
   </article>`;
-  }).join('');
+}
+let detId = null;
+function renderDet() {
+  const m = meds.find(x => x.id === detId);
+  if (!m) { detId = null; $('dDet').close(); return; }
+  $('detTitle').textContent = m.nama;
+  $('detBody').innerHTML = card(m);
 }
 
 /* ---------- form ---------- */
@@ -253,8 +266,9 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.f) { filter = filter === t.dataset.f ? 'all' : t.dataset.f; render(); }
   else if (t.dataset.use) { const m = meds.find(x => x.id === t.dataset.use); if (m) use(m.id, m.per || 1); }
-  else if (t.dataset.edit) openForm(t.dataset.edit);
-  else if (t.dataset.log) { logId = t.dataset.log; const m = meds.find(x => x.id === logId); $('lJml').value = numStr(m?.per || 1); renderLog(); $('dLog').showModal(); }
+  else if (t.dataset.open) { detId = t.dataset.open; renderDet(); $('dDet').showModal(); }
+  else if (t.dataset.edit) { $('dDet').close(); openForm(t.dataset.edit); }
+  else if (t.dataset.log) { $('dDet').close(); logId = t.dataset.log; const m = meds.find(x => x.id === logId); $('lJml').value = numStr(m?.per || 1); renderLog(); $('dLog').showModal(); }
   else if ('add' in t.dataset) openForm(null);
   else if ('close' in t.dataset) t.closest('dialog').close();
 });
@@ -262,6 +276,7 @@ $('bAdd').addEventListener('click', () => openForm(null));
 $('q').addEventListener('input', render);
 $('sort').addEventListener('change', render);
 $('dLog').addEventListener('close', () => { logId = null; });
+$('dDet').addEventListener('close', () => { detId = null; });
 
 function toast(msg, undo) {
   $('tMsg').textContent = msg; undoFn = undo || null; $('tUndo').hidden = !undo;
